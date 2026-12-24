@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>নগদ লোন - ২৪/৭ ডিজিটাল লোন ও লেনদেন অ্যাপ</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+    }
+    .pulse-dot {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ea580c;
+      cursor: pointer;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.4);
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex justify-center bg-slate-100">
+
+  <!-- App Container (Mobile-first frame on desktop, full width on mobile) -->
+  <div class="w-full max-w-md bg-slate-50 min-h-screen shadow-xl flex flex-col relative pb-20">
+
+    <!-- Top Header -->
+    <header class="bg-gradient-to-r from-orange-600 to-amber-500 text-white px-4 pt-5 pb-12 rounded-b-3xl shadow-md">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center font-bold text-lg">
+            ন
+          </div>
+          <div>
+            <h1 class="font-bold text-lg leading-tight">নগদ লোন</h1>
+            <div class="flex items-center gap-1.5 text-xs text-orange-50">
+              <span class="w-2 h-2 rounded-full bg-emerald-300 pulse-dot"></span>
+              <span>২৪/৭ লাইভ লেনদেন চালু</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btnToggleLang" class="px-2.5 py-1 rounded-full bg-white/20 hover:bg-white/30 text-xs font-bold transition" title="ভাষা পরিবর্তন করুন">EN</button>
+          <button id="btnResetDemo" title="ডেমো রিসেট করুন" class="p-2 rounded-full bg-white/15 hover:bg-white/25 transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Balance & Limit Summary -->
+      <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3.5 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-orange-100 mb-0.5">ওয়ালেট ব্যালেন্স</p>
+          <div class="flex items-center gap-2">
+            <span id="walletBalanceDisplay" class="text-2xl font-bold tracking-tight">৳ ১২,৫০০</span>
+            <button id="btnToggleBalance" class="p-1 rounded-full hover:bg-white/20 transition" aria-label="ব্যালেন্স দেখুন বা লুকান">
+              <i id="eyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div class="text-right">
+          <p class="text-xs text-orange-100 mb-0.5">লোন লিমিট</p>
+          <p id="loanLimitDisplay" class="text-lg font-semibold">৳ ১,০০,০০০</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Demo Notice -->
+    <div class="mx-4 -mt-6 bg-white rounded-xl shadow-sm border border-amber-200 px-3 py-2 flex items-start gap-2 text-xs text-slate-600 z-10">
+      <i data-lucide="info" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
+      <span>এটি একটি ডেমো/প্রোটোটাইপ অ্যাপ। বাস্তব আর্থিক লেনদেন বা আসল ব্যাংক অ্যাকাউন্টের সাথে এটি যুক্ত নয়।</span>
+    </div>
+
+    <!-- Main Views -->
+    <main class="flex-1 px-4 pt-4 space-y-4">
+
+      <!-- HOME VIEW -->
+      <section id="view-home" class="space-y-4">
+        <!-- Quick Actions -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+          <h2 class="text-sm font-semibold text-slate-700 mb-3">দ্রুত সেবা</h2>
+          <div class="grid grid-cols-5 gap-1 text-center">
+            <button data-nav="apply" class="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-orange-50 transition">
+              <div class="w-11 h-11 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center">
+                <i data-lucide="hand-coins" class="w-5 h-5"></i>
+              </div>
+              <span class="text-xs font-medium">লোন নিন</span>
+            </button>
+            <button data-nav="repay" class="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-emerald-50 transition">
+              <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+              </div>
+              <span class="text-xs font-medium">পরিশোধ</span>
+            </button>
+            <button id="btnOpenDeposit" class="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-teal-50 transition">
+              <div class="w-11 h-11 rounded-2xl bg-teal-100 text-teal-600 flex items-center justify-center">
+                <i data-lucide="piggy-bank" class="w-5 h-5"></i>
+              </div>
+              <span class="text-xs font-medium">সঞ্চয় জমা</span>
+            </button>
+            <button id="btnOpenCashout" class="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-blue-50 transition">
+              <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                <i data-lucide="send" class="w-5 h-5"></i>
+              </div>
+              <span class="text-xs font-medium">ক্যাশআউট</span>
+            </button>
+            <button data-nav="history" class="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-purple-50 transition">
+              <div class="w-11 h-11 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center">
+                <i data-lucide="receipt" class="w-5 h-5"></i>
+              </div>
+              <span class="text-xs font-medium">বিবরণী</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Savings Deposit Numbers Card -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-teal-100 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="piggy-bank" class="w-4 h-4 text-teal-600"></i>
+              <span>সঞ্চয় জমা দেওয়ার নম্বরসমূহ</span>
+            </h2>
+            <button id="btnOpenDepositCard" class="text-xs font-semibold text-teal-600 hover:underline">জমা দিন</button>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between p-2 rounded-xl bg-orange-50 border border-orange-100">
+              <div>
+                <span class="font-bold text-orange-700">নগদ (Nagad)</span>
+                <p class="text-slate-700 font-semibold text-sm tracking-wide">01612395988</p>
+              </div>
+              <button type="button" data-copy="01612395988" class="copy-num-btn px-2.5 py-1.5 rounded-lg bg-white border border-orange-200 text-orange-700 font-semibold hover:bg-orange-100 transition">কপি</button>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded-xl bg-purple-50 border border-purple-100">
+              <div>
+                <span class="font-bold text-purple-700">রকেট (Rocket)</span>
+                <p class="text-slate-700 font-semibold text-sm tracking-wide">016123959884</p>
+              </div>
+              <button type="button" data-copy="016123959884" class="copy-num-btn px-2.5 py-1.5 rounded-lg bg-white border border-purple-200 text-purple-700 font-semibold hover:bg-purple-100 transition">কপি</button>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded-xl bg-pink-50 border border-pink-100">
+              <div>
+                <span class="font-bold text-pink-700">বিকাশ (bKash)</span>
+                <p class="text-slate-700 font-semibold text-sm tracking-wide">01954734747</p>
+              </div>
+              <button type="button" data-copy="01954734747" class="copy-num-btn px-2.5 py-1.5 rounded-lg bg-white border border-pink-200 text-pink-700 font-semibold hover:bg-pink-100 transition">কপি</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customer Assurance / Key Info Card -->
+        <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-4 shadow-sm border border-emerald-200 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="badge-check" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-emerald-900">দ্রুত ও বিশ্বস্ত লোন সেবা</h2>
+              <p class="text-[11px] text-emerald-700">সঞ্চয় জমা দেওয়ার ৫ থেকে ১০ মিনিটের মধ্যেই লোন পান!</p>
+            </div>
+          </div>
+          <ul class="space-y-1.5 text-xs text-slate-700 pt-1">
+            <li class="flex items-start gap-2">
+              <i data-lucide="clock" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+              <span><strong>৫–১০ মিনিটে লোন প্রদান:</strong> সঞ্চয় জমা ও TrxID ভেরিফাই হওয়ার সাথে সাথেই আপনার নগদ/বিকাশ/রকেটে টাকা পৌঁছে যাবে।</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+              <span><strong>সম্পূর্ণ নিরাপদ ও স্বচ্ছ:</strong> কোনো গোপন চার্জ নেই, মাত্র বার্ষিক ৯% সরল সুদে সহজ কিস্তিতে পরিশোধ।</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i data-lucide="headphones" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+              <span><strong>২৪/৭ সাপোর্ট:</strong> দিন-রাত যেকোনো সময় লাইভ চ্যাট, হোয়াটসঅ্যাপ, ফেসবুক বা টেলিগ্রামে আমাদের সহায়তা পাবেন।</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Active Loan Snapshot -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-slate-700">চলমান লোন</h2>
+            <button data-nav="repay" class="text-xs font-semibold text-orange-600 hover:underline">সব দেখুন</button>
+          </div>
+          <div id="homeActiveLoans"></div>
+        </div>
+
+        <!-- 24/7 Support Card -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="headset" class="w-4 h-4 text-orange-600"></i>
+              <span>২৪/৭ লাইভ সাপোর্ট ও যোগাযোগ</span>
+            </h2>
+            <span class="text-[11px] font-semibold text-emerald-600">অনলাইন</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <button type="button" id="btnOpenLiveChat" class="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-orange-50 hover:bg-orange-100 transition">
+              <div class="w-10 h-10 rounded-full bg-orange-600 text-white flex items-center justify-center">
+                <i data-lucide="message-circle" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[11px] font-semibold text-orange-800">লাইভ চ্যাট</span>
+            </button>
+            <a href="https://wa.me/8801612395988" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 transition">
+              <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center">
+                <i data-lucide="phone-call" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[11px] font-semibold text-emerald-800">হোয়াটসঅ্যাপ</span>
+            </a>
+            <a href="https://m.me/" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-blue-50 hover:bg-blue-100 transition">
+              <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center">
+                <i data-lucide="facebook" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[11px] font-semibold text-blue-800">ফেসবুক</span>
+            </a>
+            <a href="https://t.me/" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-sky-50 hover:bg-sky-100 transition">
+              <div class="w-10 h-10 rounded-full bg-sky-500 text-white flex items-center justify-center">
+                <i data-lucide="send" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[11px] font-semibold text-sky-800">টেলিগ্রাম</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-slate-700">সাম্প্রতিক লেনদেন</h2>
+            <button data-nav="history" class="text-xs font-semibold text-orange-600 hover:underline">সব দেখুন</button>
+          </div>
+          <div id="homeRecentTx" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- APPLY LOAN VIEW -->
+      <section id="view-apply" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">তাৎক্ষণিক লোন আবেদন</h2>
+            <p class="text-xs text-slate-500">যেকোনো সময়, ২৪ ঘণ্টা তাৎক্ষণিক অনুমোদন</p>
+          </div>
+
+          <!-- Amount Slider -->
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label for="loanAmountRange" class="text-sm font-medium text-slate-700">লোনের পরিমাণ</label>
+              <span id="loanAmountText" class="text-xl font-bold text-orange-600">৳ ২০,০০০</span>
+            </div>
+            <input id="loanAmountRange" type="range" min="5000" max="100000" step="1000" value="20000" class="w-full h-2 bg-orange-100 rounded-lg appearance-none cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>৳ ৫,০০০</span>
+              <span>৳ ১,০০,০০০</span>
+            </div>
+          </div>
+
+          <!-- Tenure Selector -->
+          <div>
+            <p class="text-sm font-medium text-slate-700 mb-2">পরিশোধের মেয়াদ</p>
+            <div class="grid grid-cols-3 gap-2" id="tenureButtons">
+              <button type="button" data-tenure="3" class="tenure-btn py-2.5 rounded-xl border text-sm font-semibold transition border-slate-200 text-slate-600">৩ মাস</button>
+              <button type="button" data-tenure="6" class="tenure-btn py-2.5 rounded-xl border text-sm font-semibold transition border-orange-500 bg-orange-50 text-orange-700">৬ মাস</button>
+              <button type="button" data-tenure="12" class="tenure-btn py-2.5 rounded-xl border text-sm font-semibold transition border-slate-200 text-slate-600">১২ মাস</button>
+            </div>
+          </div>
+
+          <!-- Live Calculation Box -->
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-slate-600">মাসিক কিস্তি (EMI)</span>
+              <span id="calcEmi" class="font-bold text-slate-900">৳ ৩,৪২২</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">মোট সুদ (বার্ষিক ৯%)</span>
+              <span id="calcInterest" class="font-medium text-slate-700">৳ ৫৩০</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">মোট পরিশোধযোগ্য</span>
+              <span id="calcTotal" class="font-bold text-orange-600">৳ ২০,৫৩০</span>
+            </div>
+            <div class="flex justify-between pt-2 border-t border-slate-200">
+              <span class="text-teal-700 font-semibold">প্রয়োজনীয় সঞ্চয় জমা (১০%)</span>
+              <span id="calcSavings" class="font-bold text-teal-700">৳ ২,০০০</span>
+            </div>
+          </div>
+
+          <!-- Receiving Account -->
+          <form id="loanForm" class="space-y-3">
+            <div>
+              <label for="loanPurpose" class="block text-xs font-medium text-slate-600 mb-1">লোনের উদ্দেশ্য</label>
+              <select id="loanPurpose" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <option value="ব্যবসায়িক প্রয়োজন">ব্যবসায়িক প্রয়োজন</option>
+                <option value="জরুরি চিকিৎসা">জরুরি চিকিৎসা</option>
+                <option value="শিক্ষা খরচ">শিক্ষা খরচ</option>
+                <option value="ব্যক্তিগত প্রয়োজন">ব্যক্তিগত প্রয়োজন</option>
+              </select>
+            </div>
+            <div>
+              <label for="loanAccount" class="block text-xs font-medium text-slate-600 mb-1">গ্রহণকারী নম্বর (নগদ / বিকাশ / ব্যাংক)</label>
+              <input id="loanAccount" type="text" value="01711-000000" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" placeholder="যেমন: 017XXXXXXXX" />
+            </div>
+            <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>তাৎক্ষণিক লোন গ্রহণ করুন</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Loan vs Required Savings Chart -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-teal-100">
+          <h3 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-1.5">
+            <i data-lucide="piggy-bank" class="w-4 h-4 text-teal-600"></i>
+            <span>লোন ও সঞ্চয় জমার তালিকা (১০% হারে)</span>
+          </h3>
+          <div class="overflow-hidden rounded-xl border border-slate-200">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-teal-50 text-teal-800 font-semibold">
+                <tr>
+                  <th class="px-3 py-2">লোনের পরিমাণ</th>
+                  <th class="px-3 py-2 text-right">গ্রাহকের সঞ্চয় জমা</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr class="hover:bg-slate-50"><td class="px-3 py-2 font-medium">৳ ৫,০০০</td><td class="px-3 py-2 text-right font-bold text-teal-700">৳ ৫০০</td></tr>
+                <tr class="hover:bg-slate-50"><td class="px-3 py-2 font-medium">৳ ১০,০০০</td><td class="px-3 py-2 text-right font-bold text-teal-700">৳ ১,০০০</td></tr>
+                <tr class="hover:bg-slate-50"><td class="px-3 py-2 font-medium">৳ ২০,০০০</td><td class="px-3 py-2 text-right font-bold text-teal-700">৳ ২,০০০</td></tr>
+                <tr class="hover:bg-slate-50"><td class="px-3 py-2 font-medium">৳ ৩০,০০০</td><td class="px-3 py-2 text-right font-bold text-teal-700">৳ ৩,০০০</td></tr>
+                <tr class="hover:bg-slate-50"><td class="px-3 py-2 font-medium">৳ ৫০,০০০</td><td class="px-3 py-2 text-right font-bold text-teal-700">৳ ৫,০০০</td></tr>
+                <tr class="hover:bg-slate-50"><td class="px-3 py-2 font-medium">৳ ১,০০,০০০</td><td class="px-3 py-2 text-right font-bold text-teal-700">৳ ১০,০০০</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2">* লোন অনুমোদনের আগে মোট লোনের ১০% পরিমাণ টাকা সঞ্চয় হিসেবে জমা দিতে হবে।</p>
+        </div>
+      </section>
+
+      <!-- REPAY VIEW -->
+      <section id="view-repay" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+          <h2 class="text-base font-bold text-slate-800 mb-1">লোন পরিশোধ</h2>
+          <p class="text-xs text-slate-500 mb-4">আপনার চলমান লোনের কিস্তি যেকোনো সময় পরিশোধ করুন</p>
+          <div id="repayLoansList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- HISTORY VIEW -->
+      <section id="view-history" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+          <h2 class="text-base font-bold text-slate-800 mb-3">লেনদেনের বিবরণী</h2>
+          <div class="flex gap-2 overflow-x-auto pb-2 mb-3">
+            <button data-filter="all" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-orange-600 text-white">সব</button>
+            <button data-filter="deposit" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">সঞ্চয় জমা</button>
+            <button data-filter="loan" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">লোন গ্রহণ</button>
+            <button data-filter="repay" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">পরিশোধ</button>
+            <button data-filter="cashout" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">ক্যাশআউট</button>
+          </div>
+          <div id="fullTxList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- PROFILE / KYC VIEW -->
+      <section id="view-profile" class="hidden space-y-4">
+        <!-- Phone & Password Verification Card -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-800">আইডি ভেরিফিকেশন</h2>
+            <span id="verifyStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">অভেরিফাইড</span>
+          </div>
+          <p class="text-xs text-slate-500">নম্বর ও পাসওয়ার্ড দিয়ে আপনার অ্যাকাউন্ট ভেরিফাই করুন (ডেমো মোড: পাসওয়ার্ড কোনো সার্ভারে পাঠানো হয় না)।</p>
+          <form id="verifyForm" class="space-y-3">
+            <div>
+              <label for="verifyPhone" class="block text-xs font-medium text-slate-600 mb-1">মোবাইল নম্বর</label>
+              <input id="verifyPhone" type="text" required placeholder="যেমন: 017XXXXXXXX" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div>
+              <label for="verifyPassword" class="block text-xs font-medium text-slate-600 mb-1">পাসওয়ার্ড</label>
+              <input id="verifyPassword" type="password" required minlength="4" placeholder="কমপক্ষে ৪ সংখ্যার পাসওয়ার্ড" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span>ভেরিফাই করুন</span>
+            </button>
+            <div class="text-center pt-1">
+              <button type="button" id="btnOpenForgotPass" class="text-xs font-semibold text-orange-600 hover:underline">পাসওয়ার্ড ভুলে গেছেন? সিমে কোড নিয়ে পরিবর্তন করুন</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Customer & Nominee NID Form -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+          <h2 class="text-base font-bold text-slate-800">গ্রাহক ও নমিনির আইডি কার্ড (NID)</h2>
+          <p class="text-xs text-slate-500">গ্রাহক ও নমিনির তথ্য হালনাগাদ করুন।</p>
+          <form id="kycForm" class="space-y-3">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <h3 class="text-xs font-bold text-slate-700">গ্রাহকের তথ্য</h3>
+              <div>
+                <label for="custName" class="block text-[11px] font-medium text-slate-600 mb-1">গ্রাহকের পুরো নাম</label>
+                <input id="custName" type="text" required placeholder="আইডি কার্ড অনুযায়ী নাম" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              </div>
+              <div>
+                <label for="custNid" class="block text-[11px] font-medium text-slate-600 mb-1">গ্রাহকের আইডি কার্ড নম্বর (NID)</label>
+                <input id="custNid" type="text" required placeholder="১০/১৩/১৭ সংখ্যার NID নম্বর" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              </div>
+              <div>
+                <label for="custNidFile" class="block text-[11px] font-medium text-slate-600 mb-1">গ্রাহকের আইডি কার্ডের ছবি (ঐচ্ছিক)</label>
+                <input id="custNidFile" type="file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-orange-100 file:text-orange-700 hover:file:bg-orange-200" />
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <h3 class="text-xs font-bold text-slate-700">নমিনির তথ্য</h3>
+              <div>
+                <label for="nomineeName" class="block text-[11px] font-medium text-slate-600 mb-1">নমিনির পুরো নাম</label>
+                <input id="nomineeName" type="text" required placeholder="আইডি কার্ড অনুযায়ী নাম" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              </div>
+              <div>
+                <label for="nomineeRelation" class="block text-[11px] font-medium text-slate-600 mb-1">গ্রাহকের সাথে সম্পর্ক</label>
+                <input id="nomineeRelation" type="text" required placeholder="যেমন: পিতা / মাতা / স্বামী / স্ত্রী" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              </div>
+              <div>
+                <label for="nomineeNid" class="block text-[11px] font-medium text-slate-600 mb-1">নমিনির আইডি কার্ড নম্বর (NID)</label>
+                <input id="nomineeNid" type="text" required placeholder="১০/১৩/১৭ সংখ্যার NID নম্বর" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              </div>
+              <div>
+                <label for="nomineeNidFile" class="block text-[11px] font-medium text-slate-600 mb-1">নমিনির আইডি কার্ডের ছবি (ঐচ্ছিক)</label>
+                <input id="nomineeNidFile" type="file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-100 file:text-teal-700 hover:file:bg-teal-200" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>তথ্য হালনাগাদ করুন</span>
+            </button>
+          </form>
+          <div id="savedKycSummary" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 px-2 py-2 flex justify-around items-center z-20">
+      <button data-nav="home" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 text-orange-600">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold">হোম</span>
+      </button>
+      <button data-nav="apply" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 text-slate-500">
+        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold">লোন নিন</span>
+      </button>
+      <button data-nav="repay" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 text-slate-500">
+        <i data-lucide="wallet" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold">পরিশোধ</span>
+      </button>
+      <button data-nav="history" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 text-slate-500">
+        <i data-lucide="list-ordered" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold">লেনদেন</span>
+      </button>
+      <button data-nav="profile" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 text-slate-500">
+        <i data-lucide="user-check" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold">ভেরিফাই</span>
+      </button>
+    </nav>
+
+    <!-- Cashout Modal -->
+    <div id="cashoutModal" class="hidden fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-4">
+      <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl">
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-base text-slate-800">ক্যাশআউট করুন</h3>
+          <button id="btnCloseCashout" class="p-1 rounded-full hover:bg-slate-100">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form id="cashoutForm" class="space-y-3">
+          <div>
+            <label for="cashoutAgent" class="block text-xs font-medium text-slate-600 mb-1">এজেন্ট / ব্যাংক নম্বর</label>
+            <input id="cashoutAgent" type="text" required placeholder="018XXXXXXXX" value="01812-345678" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <div>
+            <label for="cashoutAmount" class="block text-xs font-medium text-slate-600 mb-1">পরিমাণ (টাকা)</label>
+            <input id="cashoutAmount" type="number" min="100" required placeholder="যেমন: 2000" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition">নিশ্চিত করুন</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Savings Deposit Modal -->
+    <div id="depositModal" class="hidden fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-4">
+      <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-base text-slate-800">সঞ্চয় জমা দিন</h3>
+          <button id="btnCloseDeposit" class="p-1 rounded-full hover:bg-slate-100">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form id="depositForm" class="space-y-3">
+          <div>
+            <label for="depositMethod" class="block text-xs font-medium text-slate-600 mb-1">পেমেন্ট মাধ্যম নির্বাচন করুন</label>
+            <select id="depositMethod" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="নগদ|01612395988">নগদ (Nagad) - 01612395988</option>
+              <option value="রকেট|016123959884">রকেট (Rocket) - 016123959884</option>
+              <option value="বিকাশ|01954734747">বিকাশ (bKash) - 01954734747</option>
+            </select>
+          </div>
+          <div class="bg-teal-50 border border-teal-100 rounded-xl p-2.5 flex items-center justify-between text-xs">
+            <div>
+              <span class="text-teal-700 block">এই নম্বরে সেন্ড মানি করুন:</span>
+              <strong id="selectedDepositNumber" class="text-sm text-teal-900">01612395988</strong>
+            </div>
+            <button type="button" id="btnCopySelectedDeposit" class="px-2.5 py-1.5 rounded-lg bg-white border border-teal-200 text-teal-700 font-semibold hover:bg-teal-100 transition">কপি</button>
+          </div>
+          <div>
+            <label for="depositAmount" class="block text-xs font-medium text-slate-600 mb-1">জমার পরিমাণ (টাকা)</label>
+            <input id="depositAmount" type="number" min="100" required placeholder="যেমন: 1000" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="depositSender" class="block text-xs font-medium text-slate-600 mb-1">যে নম্বর থেকে পাঠিয়েছেন</label>
+            <input id="depositSender" type="text" required placeholder="যেমন: 017XXXXXXXX" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="depositTrxId" class="block text-xs font-medium text-slate-600 mb-1">ট্রানজেকশন আইডি (TrxID)</label>
+            <input id="depositTrxId" type="text" required placeholder="যেমন: 9X7A2B1C" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 rounded-xl transition">জমা নিশ্চিত করুন</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Forgot Password / OTP Modal -->
+    <div id="forgotPassModal" class="hidden fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-4">
+      <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl">
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-base text-slate-800">পাসওয়ার্ড পরিবর্তন (OTP)</h3>
+          <button id="btnCloseForgotPass" class="p-1 rounded-full hover:bg-slate-100">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Step 1: Send OTP -->
+        <form id="otpSendForm" class="space-y-3">
+          <div>
+            <label for="otpPhone" class="block text-xs font-medium text-slate-600 mb-1">নিবন্ধিত মোবাইল নম্বর</label>
+            <input id="otpPhone" type="text" required placeholder="যেমন: 017XXXXXXXX" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+            <i data-lucide="message-square-code" class="w-4 h-4"></i>
+            <span>সিমে ভেরিফাই কোড পাঠান</span>
+          </button>
+        </form>
+
+        <!-- Step 2: Verify OTP & Reset Password -->
+        <form id="otpResetForm" class="hidden space-y-3">
+          <div id="demoOtpBanner" class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900"></div>
+          <div>
+            <label for="otpCodeInput" class="block text-xs font-medium text-slate-600 mb-1">৬ ডিজিটের ভেরিফাই কোড (OTP)</label>
+            <input id="otpCodeInput" type="text" required maxlength="6" placeholder="যেমন: 123456" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm tracking-widest font-semibold text-center focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <div>
+            <label for="newPassInput" class="block text-xs font-medium text-slate-600 mb-1">নতুন পাসওয়ার্ড</label>
+            <input id="newPassInput" type="password" required minlength="4" placeholder="কমপক্ষে ৪ সংখ্যার নতুন পাসওয়ার্ড" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition">পাসওয়ার্ড পরিবর্তন করুন</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Live Chat Modal -->
+    <div id="liveChatModal" class="hidden fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-4">
+      <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl flex flex-col overflow-hidden" style="height: 460px;">
+        <div class="bg-gradient-to-r from-orange-600 to-amber-500 text-white px-4 py-3 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+              <i data-lucide="headset" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-sm leading-tight">২৪/৭ লাইভ চ্যাট</h3>
+              <p class="text-[11px] text-orange-100">সাপোর্ট টিম অনলাইনে আছে</p>
+            </div>
+          </div>
+          <button id="btnCloseLiveChat" class="p-1 rounded-full hover:bg-white/20">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div id="chatMessages" class="flex-1 p-3 overflow-y-auto space-y-2.5 bg-slate-50 text-sm">
+          <div class="flex justify-start">
+            <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3 py-2 max-w-[85%] text-xs text-slate-700 shadow-sm">
+              আসসালামু আলাইকুম! নগদ লোন সাপোর্টে স্বাগতম। লোন, সঞ্চয় জমা বা ভেরিফিকেশন বিষয়ে কীভাবে সাহায্য করতে পারি?
+            </div>
+          </div>
+        </div>
+        <form id="chatForm" class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2">
+          <input id="chatInput" type="text" required placeholder="আপনার মেসেজ লিখুন..." class="flex-1 rounded-full border border-slate-200 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          <button type="submit" class="w-9 h-9 rounded-full bg-orange-600 hover:bg-orange-700 text-white flex items-center justify-center shrink-0 transition" aria-label="পাঠান">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 transition-all"></div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'nagad_loan_demo_v1';
+    const ANNUAL_RATE = 0.09; // 9% annual
+
+    const defaultState = {
+      balance: 12500,
+      loanLimit: 100000,
+      showBalance: true,
+      selectedTenure: 6,
+      lang: 'bn',
+      txFilter: 'all',
+      verified: false,
+      verifiedPhone: '',
+      kyc: null,
+      loans: [
+        {
+          id: 'LN-1001',
+          principal: 10000,
+          totalPayable: 10225,
+          remaining: 6816,
+          emi: 3409,
+          tenure: 3,
+          purpose: 'ব্যবসায়িক প্রয়োজন',
+          createdAt: '২৩ ডিসেম্বর, ২০২৬ - রাত ০৯:১৫'
+        }
+      ],
+      transactions: [
+        {
+          id: 'TX-5002',
+          type: 'repay',
+          title: 'কিস্তি পরিশোধ (LN-1001)',
+          amount: -3409,
+          time: '২৪ ডিসেম্বর, ২০২৬ - সকাল ১০:২০'
+        },
+        {
+          id: 'TX-5001',
+          type: 'loan',
+          title: 'লোন গ্রহণ (LN-1001)',
+          amount: 10000,
+          time: '২৩ ডিসেম্বর, ২০২৬ - রাত ০৯:১৫'
+        }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function formatBDT(num) {
+      const locale = state.lang === 'en' ? 'en-US' : 'bn-BD';
+      return '৳ ' + Math.round(num).toLocaleString(locale);
+    }
+
+    function nowBn() {
+      const d = new Date();
+      return d.toLocaleString('bn-BD', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function calculateLoan(amount, months) {
+      const r = ANNUAL_RATE / 12;
+      const emi = (amount * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+      const total = Math.round(emi * months);
+      const interest = total - amount;
+      return { emi: Math.round(emi), total, interest };
+    }
+
+    function updateCalculator() {
+      const amount = Number(document.getElementById('loanAmountRange').value);
+      const months = state.selectedTenure;
+      const { emi, total, interest } = calculateLoan(amount, months);
+
+      document.getElementById('loanAmountText').textContent = formatBDT(amount);
+      document.getElementById('calcEmi').textContent = formatBDT(emi);
+      document.getElementById('calcInterest').textContent = formatBDT(interest);
+      document.getElementById('calcTotal').textContent = formatBDT(total);
+      document.getElementById('calcSavings').textContent = formatBDT(Math.round(amount * 0.10));
+
+      document.querySelectorAll('.tenure-btn').forEach(btn => {
+        const active = Number(btn.dataset.tenure) === months;
+        btn.className = active
+          ? 'tenure-btn py-2.5 rounded-xl border text-sm font-semibold transition border-orange-500 bg-orange-50 text-orange-700'
+          : 'tenure-btn py-2.5 rounded-xl border text-sm font-semibold transition border-slate-200 text-slate-600 hover:bg-slate-50';
+      });
+    }
+
+    function renderTxItem(tx) {
+      const isPositive = tx.amount > 0;
+      const icon = tx.type === 'loan' ? 'arrow-down-left' : tx.type === 'deposit' ? 'piggy-bank' : tx.type === 'repay' ? 'check-circle' : 'arrow-up-right';
+      const color = tx.type === 'loan'
+        ? 'bg-emerald-100 text-emerald-600'
+        : tx.type === 'deposit'
+        ? 'bg-teal-100 text-teal-600'
+        : tx.type === 'repay'
+        ? 'bg-blue-100 text-blue-600'
+        : 'bg-rose-100 text-rose-600';
+      return `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full ${color} flex items-center justify-center shrink-0">
+              <i data-lucide="${icon}" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-slate-800">${tx.title}</p>
+              <p class="text-[11px] text-slate-500">${tx.time}</p>
+            </div>
+          </div>
+          <span class="text-sm font-bold ${isPositive ? 'text-emerald-600' : 'text-slate-800'}">
+            ${isPositive ? '+' : '-'}${formatBDT(Math.abs(tx.amount))}
+          </span>
+        </div>
+      `;
+    }
+
+    function render() {
+      const balEl = document.getElementById('walletBalanceDisplay');
+      balEl.textContent = state.showBalance ? formatBDT(state.balance) : '৳ ••••••';
+      const eyeIcon = document.getElementById('eyeIcon');
+      if (eyeIcon) eyeIcon.setAttribute('data-lucide', state.showBalance ? 'eye' : 'eye-off');
+
+      const totalOutstanding = state.loans.reduce((sum, l) => sum + l.remaining, 0);
+      const availableLimit = Math.max(0, state.loanLimit - totalOutstanding);
+      document.getElementById('loanLimitDisplay').textContent = formatBDT(availableLimit);
+
+      // Home active loans
+      const homeLoansEl = document.getElementById('homeActiveLoans');
+      if (state.loans.length === 0) {
+        homeLoansEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">বর্তমানে কোনো চলমান লোন নেই।</p>`;
+      } else {
+        const l = state.loans[0];
+        const paidPct = Math.min(100, Math.round(((l.totalPayable - l.remaining) / l.totalPayable) * 100));
+        homeLoansEl.innerHTML = `
+          <div class="p-3 rounded-xl bg-orange-50 border border-orange-100 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold text-orange-800">${l.purpose} (${l.id})</span>
+              <span class="text-xs font-semibold text-orange-600">বাকি ${formatBDT(l.remaining)}</span>
+            </div>
+            <div class="w-full h-2 bg-orange-200 rounded-full overflow-hidden">
+              <div class="h-full bg-orange-600 rounded-full" style="width:${paidPct}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-600">
+              <span>মাসিক কিস্তি: ${formatBDT(l.emi)}</span>
+              <span>পরিশোধিত: ${paidPct}%</span>
+            </div>
+          </div>
+        `;
+      }
+
+      // Home recent transactions
+      const homeRecentEl = document.getElementById('homeRecentTx');
+      homeRecentEl.innerHTML = state.transactions.slice(0, 3).map(renderTxItem).join('') ||
+        `<p class="text-xs text-slate-500 text-center py-3">কোনো লেনদেন নেই।</p>`;
+
+      // Repay list
+      const repayListEl = document.getElementById('repayLoansList');
+      if (state.loans.length === 0) {
+        repayListEl.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">অভিনন্দন! আপনার কোনো বকেয়া লোন নেই।</div>`;
+      } else {
+        repayListEl.innerHTML = state.loans.map(l => {
+          const payAmt = Math.min(l.emi, l.remaining);
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-sm font-bold text-slate-800">${l.purpose}</p>
+                  <p class="text-[11px] text-slate-500">আইডি: ${l.id} • ${l.createdAt}</p>
+                </div>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">চলমান</span>
+              </div>
+              <div class="flex justify-between text-xs text-slate-600">
+                <span>মোট পরিশোধযোগ্য: <strong>${formatBDT(l.totalPayable)}</strong></span>
+                <span>বাকি: <strong class="text-orange-600">${formatBDT(l.remaining)}</strong></span>
+              </div>
+              <button data-repay-id="${l.id}" class="repay-action-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-2.5 rounded-xl transition">
+                কিস্তি পরিশোধ করুন (${formatBDT(payAmt)})
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Full transactions
+      const filteredTx = state.txFilter === 'all'
+        ? state.transactions
+        : state.transactions.filter(t => t.type === state.txFilter);
+      document.getElementById('fullTxList').innerHTML = filteredTx.map(renderTxItem).join('') ||
+        `<p class="text-xs text-slate-500 text-center py-6">এই বিভাগে কোনো লেনদেন পাওয়া যায়নি।</p>`;
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === state.txFilter;
+        btn.className = active
+          ? 'filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-orange-600 text-white'
+          : 'filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+      });
+
+      renderKycState();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchView(name) {
+      ['home', 'apply', 'repay', 'history', 'profile'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === name;
+        btn.classList.toggle('text-orange-600', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+      if (name === 'apply') updateCalculator();
+      render();
+    }
+
+    // Event Listeners
+    document.querySelectorAll('[data-nav]').forEach(el => {
+      el.addEventListener('click', () => switchView(el.dataset.nav));
+    });
+
+    document.getElementById('btnToggleBalance').addEventListener('click', () => {
+      state.showBalance = !state.showBalance;
+      saveState();
+      render();
+    });
+
+    document.getElementById('btnResetDemo').addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      updateCalculator();
+      render();
+      showToast('ডেমো ডেটা রিসেট করা হয়েছে।');
+    });
+
+    document.getElementById('loanAmountRange').addEventListener('input', updateCalculator);
+
+    document.querySelectorAll('.tenure-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedTenure = Number(btn.dataset.tenure);
+        saveState();
+        updateCalculator();
+      });
+    });
+
+    document.getElementById('loanForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const amount = Number(document.getElementById('loanAmountRange').value);
+      const months = state.selectedTenure;
+      const purpose = document.getElementById('loanPurpose').value;
+      const totalOutstanding = state.loans.reduce((sum, l) => sum + l.remaining, 0);
+      const availableLimit = state.loanLimit - totalOutstanding;
+
+      if (amount > availableLimit) {
+        showToast(`আপনার অবশিষ্ট লোন লিমিট ${formatBDT(availableLimit)}।`);
+        return;
+      }
+
+      const { emi, total } = calculateLoan(amount, months);
+      const id = 'LN-' + Math.floor(1000 + Math.random() * 9000);
+      const time = nowBn();
+
+      state.loans.unshift({
+        id,
+        principal: amount,
+        totalPayable: total,
+        remaining: total,
+        emi,
+        tenure: months,
+        purpose,
+        createdAt: time
+      });
+      state.balance += amount;
+      state.transactions.unshift({
+        id: 'TX-' + Math.floor(1000 + Math.random() * 9000),
+        type: 'loan',
+        title: `লোন গ্রহণ (${id})`,
+        amount: amount,
+        time
+      });
+
+      saveState();
+      showToast(`অভিনন্দন! ${formatBDT(amount)} লোন আপনার ওয়ালেটে যোগ হয়েছে।`);
+      switchView('home');
+    });
+
+    document.getElementById('repayLoansList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.repay-action-btn');
+      if (!btn) return;
+      const loanId = btn.dataset.repayId;
+      const loan = state.loans.find(l => l.id === loanId);
+      if (!loan) return;
+
+      const payAmt = Math.min(loan.emi, loan.remaining);
+      if (state.balance < payAmt) {
+        showToast('পরিশোধের জন্য ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই।');
+        return;
+      }
+
+      state.balance -= payAmt;
+      loan.remaining -= payAmt;
+      state.transactions.unshift({
+        id: 'TX-' + Math.floor(1000 + Math.random() * 9000),
+        type: 'repay',
+        title: `কিস্তি পরিশোধ (${loan.id})`,
+        amount: -payAmt,
+        time: nowBn()
+      });
+
+      if (loan.remaining <= 0) {
+        state.loans = state.loans.filter(l => l.id !== loanId);
+        showToast(`${loanId} লোনটি সম্পূর্ণ পরিশোধ হয়েছে!`);
+      } else {
+        showToast(`${formatBDT(payAmt)} কিস্তি সফলভাবে পরিশোধ হয়েছে।`);
+      }
+
+      saveState();
+      render();
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.txFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    // Cashout Modal
+    const cashoutModal = document.getElementById('cashoutModal');
+    document.getElementById('btnOpenCashout').addEventListener('click', () => {
+      cashoutModal.classList.remove('hidden');
+    });
+    document.getElementById('btnCloseCashout').addEventListener('click', () => {
+      cashoutModal.classList.add('hidden');
+    });
+    document.getElementById('cashoutForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const agent = document.getElementById('cashoutAgent').value.trim();
+      const amt = Number(document.getElementById('cashoutAmount').value);
+      if (!amt || amt <= 0) return;
+      if (amt > state.balance) {
+        showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই।');
+        return;
+      }
+      state.balance -= amt;
+      state.transactions.unshift({
+        id: 'TX-' + Math.floor(1000 + Math.random() * 9000),
+        type: 'cashout',
+        title: `ক্যাশআউট (${agent})`,
+        amount: -amt,
+        time: nowBn()
+      });
+      saveState();
+      cashoutModal.classList.add('hidden');
+      document.getElementById('cashoutAmount').value = '';
+      showToast(`${formatBDT(amt)} ক্যাশআউট সফল হয়েছে।`);
+      render();
+    });
+
+    // Copy helper
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('নম্বর কপি হয়েছে: ' + text)).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('নম্বর কপি হয়েছে: ' + text);
+      } catch (e) {
+        showToast('কপি করা যায়নি: ' + text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    document.querySelectorAll('.copy-num-btn').forEach(btn => {
+      btn.addEventListener('click', () => copyText(btn.dataset.copy));
+    });
+
+    // Savings Deposit Modal
+    const depositModal = document.getElementById('depositModal');
+    const depositMethodEl = document.getElementById('depositMethod');
+    const selectedDepositNumEl = document.getElementById('selectedDepositNumber');
+
+    function openDepositModal() {
+      depositModal.classList.remove('hidden');
+    }
+    document.getElementById('btnOpenDeposit').addEventListener('click', openDepositModal);
+    document.getElementById('btnOpenDepositCard').addEventListener('click', openDepositModal);
+    document.getElementById('btnCloseDeposit').addEventListener('click', () => {
+      depositModal.classList.add('hidden');
+    });
+    depositMethodEl.addEventListener('change', () => {
+      const parts = depositMethodEl.value.split('|');
+      selectedDepositNumEl.textContent = parts[1] || '';
+    });
+    document.getElementById('btnCopySelectedDeposit').addEventListener('click', () => {
+      copyText(selectedDepositNumEl.textContent.trim());
+    });
+    document.getElementById('depositForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const [methodName] = depositMethodEl.value.split('|');
+      const amt = Number(document.getElementById('depositAmount').value);
+      const sender = document.getElementById('depositSender').value.trim();
+      const trxId = document.getElementById('depositTrxId').value.trim();
+      if (!amt || amt <= 0) return;
+
+      state.balance += amt;
+      state.transactions.unshift({
+        id: 'TX-' + Math.floor(1000 + Math.random() * 9000),
+        type: 'deposit',
+        title: `সঞ্চয় জমা (${methodName} - TrxID: ${trxId})`,
+        amount: amt,
+        time: nowBn()
+      });
+      saveState();
+      depositModal.classList.add('hidden');
+      document.getElementById('depositAmount').value = '';
+      document.getElementById('depositSender').value = '';
+      document.getElementById('depositTrxId').value = '';
+      showToast(`${formatBDT(amt)} সঞ্চয় জমা সফল হয়েছে (${methodName})।`);
+      render();
+    });
+
+    // KYC & ID Verification
+    function renderKycState() {
+      const badge = document.getElementById('verifyStatusBadge');
+      if (state.verified) {
+        badge.textContent = `ভেরিফাইড (${state.verifiedPhone})`;
+        badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+      } else {
+        badge.textContent = 'অভেরিফাইড';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      }
+      const summary = document.getElementById('savedKycSummary');
+      if (state.kyc) {
+        summary.classList.remove('hidden');
+        summary.innerHTML = `
+          <p class="font-bold text-emerald-800">সংরক্ষিত তথ্য (হালনাগাদ সম্পন্ন):</p>
+          <p><strong>গ্রাহক:</strong> ${state.kyc.custName} (NID: ${state.kyc.custNid})</p>
+          <p><strong>নমিনি:</strong> ${state.kyc.nomineeName} (${state.kyc.nomineeRelation}, NID: ${state.kyc.nomineeNid})</p>
+        `;
+      } else {
+        summary.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('verifyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('verifyPhone').value.trim();
+      const pass = document.getElementById('verifyPassword').value.trim();
+      if (!phone || pass.length < 4) return;
+      state.verified = true;
+      state.verifiedPhone = phone;
+      saveState();
+      renderKycState();
+      document.getElementById('verifyPassword').value = '';
+      showToast(`আইডি ভেরিফিকেশন সফল হয়েছে (${phone})।`);
+    });
+
+    document.getElementById('kycForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const custName = document.getElementById('custName').value.trim();
+      const custNid = document.getElementById('custNid').value.trim();
+      const nomineeName = document.getElementById('nomineeName').value.trim();
+      const nomineeRelation = document.getElementById('nomineeRelation').value.trim();
+      const nomineeNid = document.getElementById('nomineeNid').value.trim();
+      state.kyc = { custName, custNid, nomineeName, nomineeRelation, nomineeNid };
+      saveState();
+      renderKycState();
+      showToast('গ্রাহক ও নমিনির আইডি কার্ডের তথ্য সফলভাবে হালনাগাদ হয়েছে।');
+    });
+
+    // Forgot Password / SMS OTP Flow
+    let generatedOtp = null;
+    let otpTargetPhone = '';
+    const forgotModal = document.getElementById('forgotPassModal');
+    const otpSendForm = document.getElementById('otpSendForm');
+    const otpResetForm = document.getElementById('otpResetForm');
+    const demoOtpBanner = document.getElementById('demoOtpBanner');
+
+    document.getElementById('btnOpenForgotPass').addEventListener('click', () => {
+      otpSendForm.classList.remove('hidden');
+      otpResetForm.classList.add('hidden');
+      document.getElementById('otpPhone').value = document.getElementById('verifyPhone').value.trim();
+      forgotModal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById('btnCloseForgotPass').addEventListener('click', () => {
+      forgotModal.classList.add('hidden');
+    });
+
+    otpSendForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('otpPhone').value.trim();
+      if (!phone) return;
+      otpTargetPhone = phone;
+      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      otpSendForm.classList.add('hidden');
+      otpResetForm.classList.remove('hidden');
+      demoOtpBanner.innerHTML = `<strong>ডেমো SMS (${phone}):</strong> আপনার ভেরিফাই কোড হলো <span class="font-bold tracking-widest text-orange-700">${generatedOtp}</span>`;
+      showToast(`আপনার সিমে (${phone}) ভেরিফাই কোড পাঠানো হয়েছে।`);
+    });
+
+    otpResetForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = document.getElementById('otpCodeInput').value.trim();
+      const newPass = document.getElementById('newPassInput').value.trim();
+      if (code !== generatedOtp) {
+        showToast('ভুল ভেরিফাই কোড! আবার চেষ্টা করুন।');
+        return;
+      }
+      if (newPass.length < 4) return;
+      state.verified = true;
+      state.verifiedPhone = otpTargetPhone;
+      saveState();
+      renderKycState();
+      document.getElementById('otpCodeInput').value = '';
+      document.getElementById('newPassInput').value = '';
+      forgotModal.classList.add('hidden');
+      showToast(`পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে (${otpTargetPhone})।`);
+    });
+
+    // Language Toggle (BN <-> EN)
+    const i18n = {
+      bn: {
+        btn: 'EN',
+        appTitle: 'নগদ লোন',
+        liveStatus: '২৪/৭ লাইভ লেনদেন চালু',
+        walletBalance: 'ওয়ালেট ব্যালেন্স',
+        loanLimit: 'লোন লিমিট',
+        nav: { home: 'হোম', apply: 'লোন নিন', repay: 'পরিশোধ', history: 'লেনদেন', profile: 'ভেরিফাই' },
+        demoNotice: 'এটি একটি ডেমো/প্রোটোটাইপ অ্যাপ। বাস্তব আর্থিক লেনদেন বা আসল ব্যাংক অ্যাকাউন্টের সাথে এটি যুক্ত নয়।'
+      },
+      en: {
+        btn: 'বাংলা',
+        appTitle: 'Nagad Loan',
+        liveStatus: '24/7 Live Transactions Active',
+        walletBalance: 'Wallet Balance',
+        loanLimit: 'Loan Limit',
+        nav: { home: 'Home', apply: 'Apply', repay: 'Repay', history: 'History', profile: 'Verify' },
+        demoNotice: 'This is a demo/prototype app and is not connected to real banks or live payment gateways.'
+      }
+    };
+
+    function applyLanguage() {
+      const lang = state.lang === 'en' ? 'en' : 'bn';
+      const t = i18n[lang];
+      const langBtn = document.getElementById('btnToggleLang');
+      if (langBtn) langBtn.textContent = t.btn;
+
+      const h1 = document.querySelector('header h1');
+      if (h1) h1.textContent = t.appTitle;
+
+      const statusSpan = document.querySelector('header .pulse-dot + span');
+      if (statusSpan) statusSpan.textContent = t.liveStatus;
+
+      const balLabel = document.querySelector('#walletBalanceDisplay')?.closest('div')?.previousElementSibling;
+      if (balLabel) balLabel.textContent = t.walletBalance;
+
+      const limLabel = document.querySelector('#loanLimitDisplay')?.previousElementSibling;
+      if (limLabel) limLabel.textContent = t.loanLimit;
+
+      const demoSpan = document.querySelector('.border-amber-200 > span');
+      if (demoSpan) demoSpan.textContent = t.demoNotice;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const key = btn.dataset.nav;
+        const label = btn.querySelector('span');
+        if (label && t.nav[key]) label.textContent = t.nav[key];
+      });
+    }
+
+    document.getElementById('btnToggleLang').addEventListener('click', () => {
+      state.lang = state.lang === 'en' ? 'bn' : 'en';
+      saveState();
+      applyLanguage();
+      updateCalculator();
+      render();
+      showToast(state.lang === 'en' ? 'Language switched to English' : 'ভাষা বাংলায় পরিবর্তন হয়েছে');
+    });
+
+    // Live Chat Modal
+    const liveChatModal = document.getElementById('liveChatModal');
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+
+    document.getElementById('btnOpenLiveChat').addEventListener('click', () => {
+      liveChatModal.classList.remove('hidden');
+      chatInput.focus();
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById('btnCloseLiveChat').addEventListener('click', () => {
+      liveChatModal.classList.add('hidden');
+    });
+
+    function appendChatMsg(text, isUser) {
+      const wrap = document.createElement('div');
+      wrap.className = isUser ? 'flex justify-end' : 'flex justify-start';
+      const bubble = document.createElement('div');
+      bubble.className = isUser
+        ? 'bg-orange-600 text-white rounded-2xl rounded-tr-sm px-3 py-2 max-w-[85%] text-xs shadow-sm'
+        : 'bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3 py-2 max-w-[85%] text-xs text-slate-700 shadow-sm';
+      bubble.textContent = text;
+      wrap.appendChild(bubble);
+      chatMessages.appendChild(wrap);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const msg = chatInput.value.trim();
+      if (!msg) return;
+      appendChatMsg(msg, true);
+      chatInput.value = '';
+      setTimeout(() => {
+        appendChatMsg('ধন্যবাদ! আপনার বার্তাটি পেয়েছি। আমাদের প্রতিনিধি শীঘ্রই উত্তর দেবেন। জরুরি প্রয়োজনে হোয়াটসঅ্যাপ (01612395988) এ যোগাযোগ করতে পারেন।', false);
+      }, 600);
+    });
+
+    // Init
+    applyLanguage();
+    updateCalculator();
+    render();
+  </script>
+</body>
+</html>
